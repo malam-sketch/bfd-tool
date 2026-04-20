@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Brand Discount Tool-FC — FirstClub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Email gate: shown until user saves a @firstclub.co.in email -->
+  <div id="gate" class="gate hidden">
+    <form id="gateForm" class="gate-card">
+      <div class="gate-brand">FirstClub</div>
+      <h1>Brand Discount Tool-FC</h1>
+      <p class="gate-sub">Brand discount management. Enter your work email to continue — we'll remember it on this device.</p>
+      <label for="gateEmail">Work email</label>
+      <input id="gateEmail" type="email" placeholder="you@firstclub.co.in" autocomplete="email" required />
+      <button type="submit" class="btn btn-primary btn-block">Continue</button>
+      <p id="gateError" class="gate-error hidden"></p>
+    </form>
+  </div>
+
+  <!-- Main app shell -->
+  <div id="app" class="app hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-logo" aria-label="FirstClub">
+          <svg viewBox="0 0 180 40" width="144" height="32" role="img" aria-label="FIRSTCLUB" xmlns="http://www.w3.org/2000/svg">
+            <rect width="180" height="40" fill="#17382F" rx="6" />
+            <polygon points="16,8 24,20 16,32 8,20" fill="#D12F42" />
+            <text x="32" y="27" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="17" fill="#FFFFFF" letter-spacing="1.2">FIRSTCLUB</text>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">Brand Discount Tool-FC</div>
+          <div class="brand-sub">v4.4</div>
+        </div>
+      </div>
+      <nav class="tabs" id="tabs" role="tablist">
+        <button class="tab active" data-tab="manual" type="button">Manual</button>
+        <button class="tab" data-tab="upload" type="button">CSV Upload</button>
+        <button class="tab" data-tab="manage" type="button">Manage</button>
+        <button class="tab admin-only hidden" data-tab="admin" type="button">Admin</button>
+        <button class="tab admin-only hidden" data-tab="settings" type="button">Settings</button>
+      </nav>
+      <div class="topbar-right">
+        <span class="user-chip" id="userChip">—</span>
+        <button id="signOutButton" class="btn btn-ghost" type="button" title="Clear saved email">Switch user</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner hidden"></div>
+
+    <main class="content">
+      <!-- MANUAL ENTRY -->
+      <section class="panel active" data-panel="manual">
+        <div class="panel-head">
+          <div>
+            <h2>Manual Entry</h2>
+            <p class="panel-sub">Add multiple rows, then submit them in one batch.</p>
+          </div>
+          <div class="panel-actions-head">
+            <button id="addRowButton" class="btn btn-secondary" type="button">+ Row</button>
+            <button id="submitManualButton" class="btn btn-primary" type="button">Submit</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact">
+            <thead>
+              <tr>
+                <th>Product ID *</th>
+                <th>SKU *</th>
+                <th>Location *</th>
+                <th>Type *</th>
+                <th>Value *</th>
+                <th>Start *</th>
+                <th>End *</th>
+                <th>BFD Type *</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="manualRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CSV UPLOAD -->
+      <section class="panel" data-panel="upload">
+        <div class="panel-head">
+          <div>
+            <h2>CSV Upload</h2>
+            <p class="panel-sub">Bulk import. Lines starting with <code>#</code> are ignored.</p>
+          </div>
+          <button id="downloadTemplateButton" class="btn btn-secondary" type="button">Download Template</button>
+        </div>
+        <div class="upload-card" id="dropZone">
+          <div class="upload-icon">⇡</div>
+          <div class="upload-text">Drop CSV here or click to browse</div>
+          <div class="upload-sub">Columns: product_id *, sku *, location *, discount_type *, discount_value *, start_date *, end_date *, bfd_type (* = required). Location must be one of: All Location, Hyderabad, Bangalore.</div>
+          <input id="csvFile" type="file" accept=".csv,text/csv" hidden />
+        </div>
+        <div class="upload-actions">
+          <button id="uploadCsvButton" class="btn btn-primary" type="button" disabled>Process CSV</button>
+          <span id="csvFileName" class="muted">No file selected</span>
+        </div>
+      </section>
+
+      <!-- MANAGE -->
+      <section class="panel" data-panel="manage">
+        <div class="panel-head">
+          <div>
+            <h2>Manage BFDs</h2>
+            <p class="panel-sub">Search by BFD ID or Product ID. Edit active/upcoming; expired are read-only.</p>
+          </div>
+        </div>
+        <div class="search-row">
+          <input id="manageSearch" type="text" placeholder="BFD-0001 or product ID…" />
+          <button id="manageSearchButton" class="btn btn-primary" type="button">Search</button>
+          <button id="manageClearButton" class="btn btn-ghost" type="button">Clear</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact">
+            <thead>
+              <tr>
+                <th>BFD ID</th>
+                <th>Product</th>
+                <th>SKU</th>
+                <th>Location</th>
+                <th>Discount</th>
+                <th>Start</th>
+                <th>End</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="manageTableBody">
+              <tr><td colspan="10" class="empty-cell">Search to load results.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ADMIN -->
+      <section class="panel admin-only hidden" data-panel="admin">
+        <div class="panel-head">
+          <div>
+            <h2>Admin Panel</h2>
+            <p class="panel-sub">All BFDs with pagination. Edit or delete any record.</p>
+          </div>
+          <button id="refreshAdminButton" class="btn btn-secondary" type="button">↻ Refresh</button>
+        </div>
+        <div class="search-row">
+          <input id="adminFilter" type="text" placeholder="Filter on this page…" />
+          <select id="adminStatusFilter">
+            <option value="">All statuses</option>
+            <option value="Active">Active</option>
+            <option value="Upcoming">Upcoming</option>
+            <option value="Expired">Expired</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact">
+            <thead>
+              <tr>
+                <th>BFD ID</th>
+                <th>Product</th>
+                <th>SKU</th>
+                <th>Location</th>
+                <th>Discount</th>
+                <th>Start</th>
+                <th>End</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Uploaded By</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody">
+              <tr><td colspan="11" class="empty-cell">Admin data will load here.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button id="prevAdminPage" class="btn btn-ghost" type="button">← Previous</button>
+          <span id="adminPagerLabel" class="pager-label">Page 1</span>
+          <button id="nextAdminPage" class="btn btn-ghost" type="button">Next →</button>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="panel admin-only hidden" data-panel="settings">
+        <div class="panel-head">
+          <div>
+            <h2>Settings · Admins</h2>
+            <p class="panel-sub">Grant admin rights to a @firstclub.co.in user. Super admin cannot be removed.</p>
+          </div>
+        </div>
+        <div class="search-row">
+          <input id="newAdminEmail" type="email" placeholder="new-admin@firstclub.co.in" />
+          <button id="addAdminButton" class="btn btn-primary" type="button">Add Admin</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table compact">
+            <thead>
+              <tr><th>Email</th><th>Added By</th><th>Added On</th><th></th></tr>
+            </thead>
+            <tbody id="adminListBody">
+              <tr><td colspan="4" class="empty-cell">Admin list will load here.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- EDIT / DELETE DIALOG -->
+  <dialog id="editDialog" class="modal">
+    <form method="dialog" class="modal-card" id="editForm">
+      <div class="modal-head">
+        <div>
+          <div class="modal-eyebrow">Edit BFD</div>
+          <h3 id="editTitle">BFD-0000</h3>
+        </div>
+        <button class="icon-button" value="cancel" type="submit" aria-label="Close">×</button>
+      </div>
+      <div class="modal-grid">
+        <label>Product ID *<input id="editProductId" type="text" required /></label>
+        <label>SKU *<input id="editSku" type="text" required /></label>
+        <label>Location *
+          <select id="editLocation" required>
+            <option value="All Location">All Location</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Bangalore">Bangalore</option>
+          </select>
+        </label>
+        <label>Type
+          <select id="editDiscountType">
+            <option value="Percentage">Percentage</option>
+            <option value="Flat Amount">Flat Amount</option>
+          </select>
+        </label>
+        <label>Value<input id="editDiscountValue" type="text" placeholder="e.g. 25% or 499" /></label>
+        <label>Start Date<input id="editStartDate" type="date" /></label>
+        <label>End Date<input id="editEndDate" type="date" /></label>
+        <label>BFD Type
+          <select id="editBfdType">
+            <option value="Normal">Normal</option>
+            <option value="Event">Event</option>
+          </select>
+        </label>
+        <label>Delete reason
+          <input id="deleteReason" type="text" placeholder="Required only when deleting" />
+        </label>
+      </div>
+      <p id="editHelp" class="muted"></p>
+      <div class="modal-actions">
+        <button id="deleteRecordButton" class="btn btn-danger" type="button">Delete</button>
+        <button id="saveRecordButton" class="btn btn-primary" type="button">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

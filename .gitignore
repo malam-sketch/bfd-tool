@@ -1,0 +1,30 @@
+# ── Secrets — NEVER commit ──────────────────────────────────────
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# ── Vercel link metadata (workstation-specific) ─────────────────
+.vercel/
+
+# ── Node / npm ──────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ── OS / editor cruft ───────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# ── Supabase CLI local state ────────────────────────────────────
+supabase/.temp/
+supabase/.branches/
+
+# ── Scratch build output (regeneratable) ────────────────────────
+_build/
